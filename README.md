@@ -1,0 +1,7 @@
+# Hueso a Hueso
+
+Juego en 3D para aprender los huesos del cuerpo humano: explora el esqueleto por partes, practica encontrando cada hueso y haz exámenes con puntaje.
+
+Juega aquí: https://rodrigovh.github.io/hueso-a-hueso/
+
+Funciona en computadora y celular. Es una sola página (`index.html`) que usa three.js desde jsDelivr.

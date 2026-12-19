@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hueso a Hueso</title>
+<meta name="claude:search" content="Juego educativo en 3D para aprender los huesos del cuerpo humano. Se elige una región (cabeza, columna y tórax, brazo, mano, pelvis y pierna, pie o esqueleto completo) y se gira un esqueleto 3D para explorar los nombres, practicar encontrando huesos y hacer un examen con puntaje. Estilo de atlas de anatomía oscuro con huesos color marfil, parecido a una app de anatomía o un quiz de osteología.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+ --bg:#0d1b20;--bg2:#13262c;--panel:#172e35;--line:#24434c;--ink:#eef3f1;--mute:#9db3b3;
+ --bone:#eadfc6;--acc:#ff6b4a;--ok:#3fd6a0;--bad:#ff5470;--gold:#ffd27a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{min-height:44px;padding:10px 18px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-weight:600;transition:background .15s,transform .1s}
+.btn:hover{background:#1f3c45}.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#1b0d08}.btn.pri:hover{background:#ff8466}
+.hide{display:none!important}
+
+/* ---------- Pantalla de inicio ---------- */
+#home{position:fixed;inset:0;overflow-y:auto;z-index:5;background:
+ radial-gradient(1200px 700px at 78% 30%,#1d4a52 0%,transparent 60%),
+ linear-gradient(180deg,#0d1b20,#0a1418)}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 20px 48px}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:center;min-height:min(64vh,560px)}
+.hero h1{font-size:clamp(38px,6vw,64px);font-weight:800;letter-spacing:-.02em}
+.hero h1 span{display:block;color:var(--bone)}
+.hero p{color:var(--mute);font-size:17px;max-width:520px;margin:18px 0 24px}
+.logo{display:flex;gap:10px;align-items:center;font:700 17px Sora;margin-bottom:28px;color:var(--bone)}
+.logo svg{width:30px;height:30px}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:28px}
+.stats b{display:block;font:800 30px Sora;color:var(--bone)}
+.stats small{color:var(--mute);font-size:14px}
+#heroStage{height:min(60vh,540px);position:relative}
+#heroStage::after{content:"";position:absolute;left:50%;bottom:4%;width:55%;height:40px;transform:translateX(-50%);background:radial-gradient(closest-side,#000a 0%,transparent 100%);z-index:-1}
+.secHead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin:26px 0 16px}
+.secHead h2{font-size:28px}
+.secHead p{margin:0;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{position:relative;text-align:left;border-radius:18px;padding:18px;background:var(--bg2);border:1px solid var(--line);display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:center;transition:border-color .15s,transform .15s,background .15s;min-height:118px}
+.card:hover{border-color:var(--acc);transform:translateY(-2px);background:#173139}
+.card .ic{width:76px;height:76px;border-radius:14px;background:#0e2025;display:grid;place-items:center}
+.card .ic svg{width:58px;height:58px}
+.card h3{font-size:19px;margin-bottom:4px}
+.card .meta{color:var(--mute);font-size:14px}
+.bar{height:6px;border-radius:9px;background:#0b171b;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--gold));border-radius:9px}
+.card.full{grid-column:1/-1;grid-template-columns:76px minmax(0,1fr) auto;background:linear-gradient(90deg,#3a1d16,#172e35 60%);border-color:#5a3024}
+.card.full .go{font-weight:700;color:var(--acc)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:32px}
+.how div{padding:18px;border-left:3px solid var(--acc);background:#0f2227;border-radius:4px 14px 14px 4px}
+.how b{font-family:Sora;font-size:17px;display:block;margin-bottom:4px}
+.how p{margin:0;color:var(--mute);font-size:15px}
+footer{color:#6f8a8b;font-size:13px;margin-top:36px}
+
+/* ---------- Pantalla de juego ---------- */
+#game{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr)}
+#top{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);background:#0f2025;flex-wrap:wrap}
+#top h2{font-size:20px;margin-right:auto}
+#back{display:flex;align-items:center;gap:6px;color:var(--mute);min-height:44px;padding:0 10px 0 4px;border-radius:10px}
+#back:hover{color:var(--ink);background:var(--panel)}
+.tabs{display:flex;background:#0a171b;border-radius:14px;padding:4px;gap:4px;border:1px solid var(--line)}
+.tabs button{min-height:40px;padding:6px 16px;border-radius:10px;font-weight:600;color:var(--mute);display:flex;gap:8px;align-items:center}
+.tabs button svg{width:18px;height:18px}
+.tabs button[aria-selected=true]{background:var(--acc);color:#1b0d08}
+#main{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:0}
+#main.noside{grid-template-columns:minmax(0,1fr)}
+#side{border-right:1px solid var(--line);background:#0f2125;overflow-y:auto;padding:14px}
+#side h3{font-size:14px;color:var(--mute);font-family:Inter;font-weight:600;margin:4px 4px 10px}
+.blist{display:flex;flex-direction:column;gap:4px}
+.blist button{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:10px;min-height:44px;border:1px solid transparent}
+.blist button:hover{background:var(--panel)}
+.blist button.on{background:#3a1d16;border-color:var(--acc)}
+.blist .dot{width:10px;height:10px;border-radius:50%;background:#2d5058;flex:none}
+.blist button.seen .dot{background:var(--bone)}
+.blist button.on .dot{background:var(--acc)}
+#stage{position:relative;overflow:hidden;background:radial-gradient(900px 600px at 50% 35%,#1d434b 0%,#0d1b20 70%)}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lab{position:absolute;transform:translate(-50%,-120%);white-space:nowrap;font-size:13px;font-weight:600;padding:3px 9px;border-radius:20px;background:#0d1b20dd;border:1px solid #3c6670;color:var(--ink)}
+.lab::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:8px;background:#6f9aa3}
+.lab.on{background:var(--acc);border-color:var(--acc);color:#1b0d08}
+#tip{position:absolute;pointer-events:none;padding:6px 12px;border-radius:10px;background:#0b1619ee;border:1px solid var(--line);font-weight:600;font-size:14px;transform:translate(14px,14px)}
+.tools{position:absolute;right:14px;top:14px;display:flex;flex-direction:column;gap:8px}
+.tools button{width:44px;height:44px;border-radius:12px;background:#0f2227dd;border:1px solid var(--line);display:grid;place-items:center}
+.tools button:hover{background:var(--panel)}
+.tools button.on{background:var(--acc);color:#1b0d08;border-color:var(--acc)}
+.tools svg{width:20px;height:20px}
+.hint{position:absolute;left:14px;bottom:14px;color:#8fb0b1;font-size:13px;background:#0d1b20aa;padding:6px 10px;border-radius:8px}
+#info{position:absolute;left:16px;top:16px;max-width:360px;padding:18px 18px 16px;border-radius:16px;background:#0f2227ee;border:1px solid var(--line);box-shadow:0 10px 30px #0006}
+#info small{color:var(--acc);font-weight:600;font-size:13px}
+#info h3{font-size:26px;margin:4px 0 8px}
+#info p{margin:0;color:#c9d8d6;font-size:15px}
+#info .nav{display:flex;gap:8px;margin-top:14px}
+#info .nav .btn{min-height:40px;padding:6px 14px;font-size:14px}
+/* Barra de práctica / examen */
+#hud{position:absolute;left:50%;top:16px;transform:translateX(-50%);width:min(620px,calc(100% - 92px));padding:14px 18px;border-radius:18px;background:#0f2227f0;border:1px solid var(--line);box-shadow:0 10px 30px #0006;text-align:center}
+#hud .row{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;gap:8px}
+#hud .row b{color:var(--ink)}
+#hud .q{font:700 clamp(20px,3vw,28px)/1.15 Sora;margin:6px 0 4px}
+#hud .q em{font-style:normal;color:var(--gold)}
+#hud .sub{color:var(--mute);font-size:14px;min-height:21px}
+#hud .sub.ok{color:var(--ok)}#hud .sub.bad{color:var(--bad)}
+#hud .prog{height:5px;background:#0a171b;border-radius:9px;margin-top:10px;overflow:hidden}
+#hud .prog i{display:block;height:100%;background:var(--acc);transition:width .3s}
+#opts{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(640px,calc(100% - 32px));display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#opts button{min-height:54px;padding:10px 14px;border-radius:14px;background:#0f2227f2;border:1.5px solid var(--line);font-weight:600;font-size:16px;text-align:left;display:flex;gap:10px;align-items:center}
+#opts button kbd{font:600 12px Inter;width:24px;height:24px;border-radius:6px;display:grid;place-items:center;background:#1d3a42;color:var(--mute);flex:none}
+#opts button:hover:not(:disabled){border-color:var(--acc)}
+#opts button.ok{background:#0f3a2d;border-color:var(--ok)}
+#opts button.bad{background:#3d1520;border-color:var(--bad)}
+#opts button:disabled{cursor:default}
+#nextBtn{position:absolute;left:50%;bottom:18px;transform:translateX(-50%)}
+#flash{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s}
+/* Resultados */
+#result{position:absolute;inset:0;display:grid;place-items:center;background:#0a1518cc;backdrop-filter:blur(4px);padding:16px}
+#result .box{width:min(460px,100%);text-align:center;padding:30px 26px;border-radius:22px;background:var(--bg2);border:1px solid var(--line)}
+#result .stars{display:flex;justify-content:center;gap:8px;margin-bottom:10px}
+#result .stars svg{width:46px;height:46px}
+#result h3{font-size:30px;margin-bottom:6px}
+#result .big{font:800 56px Sora;color:var(--bone);margin:6px 0}
+#result p{color:var(--mute);margin:0 0 6px}
+#result ul{list-style:none;padding:0;margin:14px 0;text-align:left;max-height:150px;overflow:auto;font-size:14px}
+#result li{padding:6px 10px;border-radius:8px;background:#0f2227;margin-bottom:4px;color:#ffc4cd}
+#result .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:20;color:var(--mute);font-family:Sora}
+
+@media(max-width:860px){
+ .hero{grid-template-columns:1fr;min-height:0}
+ #heroStage{height:44vh;order:-1}
+ #main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+ #side{border-right:0;border-top:1px solid var(--line);order:2;padding:8px 10px;overflow-x:auto;overflow-y:hidden}
+ #side h3{display:none}
+ .blist{flex-direction:row}
+ .blist button{white-space:nowrap;flex:none}
+ #top h2{font-size:17px;width:100%;order:3}
+ .tabs{flex:1}.tabs button{flex:1;justify-content:center;padding:6px 8px}
+ #info{left:10px;right:10px;top:auto;bottom:10px;max-width:none;padding:14px}
+ #info h3{font-size:22px}
+ .hint{display:none}
+ #hud{top:10px;width:calc(100% - 76px);left:10px;transform:none;padding:10px 12px}
+ .tools{right:10px;top:10px}
+ #opts{grid-template-columns:1fr;gap:6px;bottom:10px}
+ #opts button{min-height:46px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="loading">Cargando esqueleto…</div>
+
+<!-- ============ INICIO ============ -->
+<section id="home">
+ <div class="wrap">
+  <div class="hero">
+   <div>
+    <div class="logo"><svg viewBox="0 0 32 32"><path fill="#eadfc6" d="M8 4a4 4 0 0 1 4 4l8 8a4 4 0 1 1 4 4 4 4 0 1 1-4 4l-8-8a4 4 0 1 1-4-4 4 4 0 1 1 0-8z" transform="rotate(0 16 16)"/></svg>Hueso a Hueso</div>
+    <h1>Aprende los huesos <span>girándolos en 3D.</span></h1>
+    <p>Elige una parte del cuerpo, explora el esqueleto con los nombres a la vista y luego ponte a prueba encontrando cada hueso.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+     <button class="btn pri" id="startFull">Explorar el esqueleto completo</button>
+     <button class="btn" id="quickQuiz">Examen rápido</button>
+    </div>
+    <div class="stats">
+     <div><b id="stBones">0</b><small>huesos y grupos para aprender</small></div>
+     <div><b id="stSeen">0</b><small>ya explorados</small></div>
+     <div><b id="stBest">–</b><small>mejor examen</small></div>
+    </div>
+   </div>
+   <div id="heroStage"></div>
+  </div>
+
+  <div class="secHead"><h2>Elige una parte del cuerpo</h2><p>Cada parte tiene modo Explorar, Practicar y Examen.</p></div>
+  <div class="grid" id="regions"></div>
+
+  <div class="how">
+   <div><b>1 · Explorar</b><p>Gira el modelo y toca cualquier hueso para ver su nombre y un dato clave. Activa las etiquetas para verlos todos.</p></div>
+   <div><b>2 · Practicar</b><p>Te pedimos un hueso y tú lo señalas en el modelo. Sin presión: si fallas, te damos pistas.</p></div>
+   <div><b>3 · Examen</b><p>Preguntas mixtas: identifica el hueso resaltado o encuéntralo tú. Gana hasta 3 estrellas.</p></div>
+  </div>
+  <footer>Modelo 3D simplificado con fines educativos. Tu progreso se guarda en este navegador.</footer>
+ </div>
+</section>
+
+<!-- ============ JUEGO ============ -->
+<section id="game" class="hide">
+ <header id="top">
+  <button id="back" aria-label="Volver al inicio"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>Inicio</button>
+  <h2 id="rTitle">Cabeza</h2>
+  <div class="tabs" role="tablist">
+   <button role="tab" data-mode="explore" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Explorar</button>
+   <button role="tab" data-mode="practice" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>Practicar</button>
+   <button role="tab" data-mode="exam" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Examen</button>
+  </div>
+ </header>
+ <div id="main">
+  <aside id="side"><h3 id="sideTitle">Huesos de esta parte</h3><div class="blist" id="blist"></div></aside>
+  <div id="stage">
+   <canvas id="cv"></canvas>
+   <div id="labels"></div>
+   <div id="flash"></div>
+   <div id="tip" class="hide"></div>
+   <div class="tools">
+    <button id="tLabels" title="Mostrar etiquetas" aria-label="Mostrar etiquetas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></button>
+    <button id="tSpin" title="Girar automáticamente" aria-label="Girar automáticamente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+    <button id="tFront" title="Vista frontal" aria-label="Vista frontal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="3"/><path d="M6 21v-5a6 6 0 0 1 12 0v5"/></svg></button>
+    <button id="tSideV" title="Vista lateral" aria-label="Vista lateral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4a4 4 0 0 1 6 3l1 2-2 1v2h-3v9"/><path d="M8 21v-6"/></svg></button>
+    <button id="tBack" title="Vista posterior" aria-label="Vista posterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+    <button id="tReset" title="Centrar vista" aria-label="Centrar vista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg></button>
+   </div>
+   <div class="hint" id="hint">Arrastra para girar · rueda o pellizco para acercar · clic derecho para mover</div>
+   <div id="info" class="hide"></div>
+   <div id="hud" class="hide"></div>
+   <div id="opts" class="hide"></div>
+   <button id="nextBtn" class="btn pri hide">Siguiente →</button>
+   <div id="result" class="hide"></div>
+  </div>
+ </div>
+</section>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+{
+const V = (x,y,z)=>new THREE.Vector3(x,y,z);
+const $ = id=>document.getElementById(id);
+
+/* ===================== DATOS ===================== */
+const REGIONS = [
+ {id:'cabeza',name:'Cabeza',sub:'Cráneo y cara',view:{t:[0,1.575,0],d:.62,az:.45,el:.08}},
+ {id:'tronco',name:'Columna y tórax',sub:'Vértebras, esternón y costillas',view:{t:[0,1.17,0],d:1.25,az:.6,el:.05}},
+ {id:'brazo',name:'Brazo y hombro',sub:'Cintura escapular y brazo',view:{t:[-.15,1.15,0],d:1.15,az:-.55,el:.05}},
+ {id:'mano',name:'Mano',sub:'Los 8 huesos del carpo, palma y dedos',view:{t:[-.235,.75,.015],d:.5,az:-.15,el:.05}},
+ {id:'pierna',name:'Pelvis y pierna',sub:'Cadera, muslo y pierna',view:{t:[-.03,.56,0],d:1.85,az:-.45,el:.05}},
+ {id:'pie',name:'Pie',sub:'Tobillo, tarso y dedos',view:{t:[-.095,.05,.07],d:.5,az:-.7,el:.55}},
+ {id:'completo',name:'Esqueleto completo',sub:'Todas las partes juntas',view:{t:[0,.9,0],d:2.6,az:.35,el:.05}}
+];
+const BONES = [
+ // cabeza
+ ['frontal','Frontal','cabeza','Hueso impar que forma la frente y el techo de las órbitas de los ojos.'],
+ ['parietal','Parietal','cabeza','Hueso par. Los dos parietales forman el techo y los lados del cráneo y se unen en la sutura sagital.'],
+ ['temporal','Temporal','cabeza','Hueso par a los lados y en la base del cráneo. Aloja el oído y se articula con la mandíbula.'],
+ ['occipital','Occipital','cabeza','Forma la parte posterior y la base del cráneo. Tiene el agujero magno, por donde pasa la médula espinal.'],
+ ['esfenoides','Esfenoides','cabeza','Hueso con forma de mariposa en la base del cráneo. Solo sus alas mayores se ven por fuera, en la sien.'],
+ ['nasal','Nasal','cabeza','Dos huesos pequeños que forman el puente de la nariz. El resto de la nariz es cartílago.'],
+ ['cigomatico','Cigomático','cabeza','El pómulo. Forma el borde externo de la órbita y, con el temporal, el arco cigomático.'],
+ ['maxilar','Maxilar','cabeza','Forma la mandíbula superior y el paladar duro, y sostiene los dientes superiores.'],
+ ['mandibula','Mandíbula','cabeza','El único hueso móvil del cráneo y el más fuerte de la cara. Sostiene los dientes inferiores.'],
+ // tronco
+ ['atlas','Atlas (C1)','tronco','Primera vértebra cervical. No tiene cuerpo: es un anillo que sostiene el cráneo y permite decir «sí».'],
+ ['axis','Axis (C2)','tronco','Segunda vértebra cervical. Su diente (apófisis odontoides) es el eje sobre el que gira la cabeza para decir «no».'],
+ ['cervicales','Vértebras cervicales','tronco','Las vértebras del cuello (C3 a C7). Son las más pequeñas y móviles de la columna.'],
+ ['toracicas','Vértebras torácicas','tronco','12 vértebras (T1 a T12) en la espalda. A cada una se le une un par de costillas.'],
+ ['lumbares','Vértebras lumbares','tronco','5 vértebras (L1 a L5), las más grandes de la columna, porque soportan casi todo el peso del tronco.'],
+ ['sacro','Sacro','tronco','5 vértebras fusionadas en forma de triángulo. Une la columna con la pelvis.'],
+ ['coccix','Cóccix','tronco','La «rabadilla»: 3 a 5 vértebras diminutas fusionadas al final de la columna.'],
+ ['manubrio','Manubrio del esternón','tronco','Parte superior del esternón. Se articula con las clavículas y el primer par de costillas.'],
+ ['esternon','Cuerpo del esternón','tronco','La parte central y más larga del esternón. Recibe los cartílagos de las costillas 2 a 7.'],
+ ['xifoides','Apófisis xifoides','tronco','La punta inferior del esternón. Es cartílago en los niños y se vuelve hueso con la edad.'],
+ ['c_verdaderas','Costillas verdaderas','tronco','Pares 1 a 7. Cada una se une directamente al esternón con su propio cartílago costal.'],
+ ['c_falsas','Costillas falsas','tronco','Pares 8 a 10. Su cartílago se une al de la costilla de arriba, no directamente al esternón.'],
+ ['c_flotantes','Costillas flotantes','tronco','Pares 11 y 12. Son cortas y su extremo de adelante queda libre, sin unirse al esternón.'],
+ // brazo
+ ['clavicula','Clavícula','brazo','Hueso en forma de S que une el esternón con la escápula. Es uno de los huesos que más se fracturan.'],
+ ['escapula','Escápula (omóplato)','brazo','Hueso plano y triangular de la espalda. Su cavidad glenoidea recibe la cabeza del húmero en el hombro.'],
+ ['humero','Húmero','brazo','El hueso del brazo, del hombro al codo. Su cabeza redonda forma la articulación del hombro.'],
+ ['radio','Radio','brazo','Hueso del antebrazo del lado del pulgar. Gira alrededor del cúbito para voltear la palma.'],
+ ['cubito','Cúbito (ulna)','brazo','Hueso del antebrazo del lado del meñique. Su olécranon es la punta del codo.'],
+ // mano
+ ['escafoides','Escafoides','mano','Fila proximal del carpo, del lado del pulgar. Es el hueso de la muñeca que más se fractura al caer sobre la mano.'],
+ ['semilunar','Semilunar','mano','Fila proximal del carpo, en el centro. Tiene forma de media luna y se articula con el radio.'],
+ ['piramidal','Piramidal','mano','Fila proximal del carpo, del lado del meñique. Tiene forma de pirámide y sostiene al pisiforme.'],
+ ['pisiforme','Pisiforme','mano','El hueso más pequeño del carpo, con forma de guisante. Está sobre el piramidal, en la cara de la palma.'],
+ ['trapecio','Trapecio','mano','Fila distal del carpo, del lado del pulgar. Su articulación en silla de montar permite oponer el pulgar.'],
+ ['trapezoide','Trapezoide','mano','Fila distal del carpo, entre el trapecio y el grande. Se articula con el segundo metacarpiano.'],
+ ['grande','Grande (capitato)','mano','El hueso más grande del carpo, en el centro de la fila distal. Se articula con el tercer metacarpiano.'],
+ ['ganchoso','Ganchoso (hamato)','mano','Fila distal del carpo, del lado del meñique. Tiene una saliente en forma de gancho en la palma.'],
+ ['metacarpianos','Metacarpianos','mano','5 huesos largos que forman la palma. Se numeran del I (pulgar) al V (meñique).'],
+ ['f_proximales','Falanges proximales','mano','La primera falange de cada dedo, la más cercana a la palma.'],
+ ['f_medias','Falanges medias','mano','Las falanges del medio. El pulgar no tiene, por eso solo tiene 2 falanges.'],
+ ['f_distales','Falanges distales','mano','Las falanges de la punta de los dedos. Sostienen las uñas.'],
+ // pierna
+ ['ilion','Ilion','pierna','La parte más grande del hueso coxal. Su cresta ilíaca es la «cadera» que se palpa en la cintura.'],
+ ['isquion','Isquion','pierna','Parte posterior e inferior del coxal. Sus tuberosidades son los huesos sobre los que te sientas.'],
+ ['pubis','Pubis','pierna','Parte anterior del coxal. Los dos pubis se unen al frente en la sínfisis púbica.'],
+ ['femur','Fémur','pierna','El hueso más largo y fuerte del cuerpo. Su cabeza encaja en el acetábulo de la pelvis.'],
+ ['rotula','Rótula (patela)','pierna','Hueso dentro del tendón del cuádriceps que protege la rodilla y mejora la palanca del muslo.'],
+ ['tibia','Tibia','pierna','El hueso principal de la pierna, en el lado interno. Soporta el peso y forma el tobillo interno.'],
+ ['perone','Peroné (fíbula)','pierna','Hueso delgado del lado externo de la pierna. Su extremo forma el tobillo externo.'],
+ // pie
+ ['astragalo','Astrágalo','pie','Hueso del tobillo que recibe el peso de la tibia y lo reparte hacia el talón y la punta del pie.'],
+ ['calcaneo','Calcáneo','pie','El talón: el hueso más grande del pie. Ahí se inserta el tendón de Aquiles.'],
+ ['navicular','Navicular','pie','Hueso con forma de barca en el borde interno del pie, delante del astrágalo.'],
+ ['cuboides','Cuboides','pie','Hueso de forma cúbica en el borde externo del pie, delante del calcáneo.'],
+ ['cuneiformes','Cuneiformes','pie','3 huesos en forma de cuña (medial, intermedio y lateral) entre el navicular y los metatarsianos.'],
+ ['metatarsianos','Metatarsianos','pie','5 huesos largos que forman el cuerpo del pie, del dedo gordo (I) al pequeño (V).'],
+ ['f_pie','Falanges del pie','pie','14 falanges en los dedos del pie. El dedo gordo (hallux) tiene solo 2.']
+].map(([id,name,region,desc])=>({id,name,region,desc}));
+const BONE = Object.fromEntries(BONES.map(b=>[b.id,b]));
+const inRegion = r => r==='completo' ? BONES : BONES.filter(b=>b.region===r);
+
+/* ===================== PROGRESO ===================== */
+const KEY='hueso-a-hueso-v1';
+let save={seen:{},best:{}};
+try{ save=Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+
+/* ===================== GEOMETRÍA ===================== */
+const UP=V(0,1,0);
+function merge(list){return mergeGeometries(list.map(g=>{g=g.index?g.toNonIndexed():g.clone();for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal')g.deleteAttribute(k);if(!g.attributes.normal)g.computeVertexNormals();return g}))}
+// Hueso largo: perfil de torno con epífisis abultadas
+function longGeo(a,b,rs,ra,rb,flat=1,seg=18){
+ const L=a.distanceTo(b), pts=[], N=28, e=Math.min(.35, Math.max(ra,rb)*1.6/L+.04);
+ const bump=x=>x<1?(1-x*x)**2:0;
+ for(let i=0;i<=N;i++){
+  const t=i/N;
+  let r=rs+(ra-rs)*bump(t/e)+(rb-rs)*bump((1-t)/e);
+  const capA=Math.min(1,t/(ra/L+.0001)), capB=Math.min(1,(1-t)/(rb/L+.0001));
+  r*=Math.sqrt(Math.max(0,1-(1-capA)**2))*Math.sqrt(Math.max(0,1-(1-capB)**2));
+  pts.push(new THREE.Vector2(Math.max(r,.0004),t*L));
+ }
+ const g=new THREE.LatheGeometry(pts,seg);
+ g.scale(1,1,flat);
+ orient(g,a,b);
+ return g;
+}
+function orient(g,a,b){
+ const d=b.clone().sub(a).normalize();
+ const q=new THREE.Quaternion().setFromUnitVectors(UP,d);
+ g.applyQuaternion(q); g.translate(a.x,a.y,a.z); return g;
+}
+function tube(pts,r,seg=40,rad=10,closed=false){
+ const c=new THREE.CatmullRomCurve3(pts,closed,'catmullrom',.5);
+ return new THREE.TubeGeometry(c,seg,r,rad,closed);
+}
+// tubo con radio variable
+function tubeVar(pts,rf,seg=48,rad=12){
+ const c=new THREE.CatmullRomCurve3(pts,false,'catmullrom',.5);
+ const g=new THREE.TubeGeometry(c,seg,1,rad,false);
+ const p=g.attributes.position, fr=c.computeFrenetFrames(seg,false);
+ for(let i=0;i<=seg;i++){
+  const t=i/seg, C=c.getPointAt(t), r=rf(t);
+  for(let j=0;j<=rad;j++){
+   const k=i*(rad+1)+j, v=V(p.getX(k),p.getY(k),p.getZ(k)).sub(C).multiplyScalar(r).add(C);
+   p.setXYZ(k,v.x,v.y,v.z);
+  }
+ }
+ g.computeVertexNormals(); return g;
+}
+function sphere(c,r,sx=1,sy=1,sz=1,ws=16,hs=12){
+ const g=new THREE.SphereGeometry(r,ws,hs); g.scale(sx,sy,sz); g.translate(c.x,c.y,c.z); return g;
+}
+function box(c,w,h,d,rx=0,ry=0,rz=0){
+ const g=new THREE.BoxGeometry(w,h,d,2,2,2);
+ // redondear un poco
+ const p=g.attributes.position;
+ for(let i=0;i<p.count;i++){const v=V(p.getX(i)/w*2,p.getY(i)/h*2,p.getZ(i)/d*2);const n=v.clone().normalize();const m=.35;p.setXYZ(i,(v.x*(1-m)+n.x*m*1.2)*w/2,(v.y*(1-m)+n.y*m*1.2)*h/2,(v.z*(1-m)+n.z*m*1.2)*d/2)}
+ g.computeVertexNormals();
+ g.rotateX(rx);g.rotateY(ry);g.rotateZ(rz); g.translate(c.x,c.y,c.z); return g;
+}
+// Superficie paramétrica (u,v) -> punto
+function surf(fn,nu=24,nv=16){
+ const pos=[],idx=[];
+ for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const p=fn(i/nu,j/nv);pos.push(p.x,p.y,p.z)}
+ for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+1,c=a+nu+1,d=c+1;idx.push(a,c,b,b,c,d)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g;
+}
+// placa con grosor a partir de una superficie
+function plate(fn,th,nu=24,nv=16){
+ const top=surf(fn,nu,nv);
+ const n=top.attributes.normal, p=top.attributes.position;
+ const fn2=(u,v)=>{const i=Math.round(v*nv)*(nu+1)+Math.round(u*nu);return V(p.getX(i)-n.getX(i)*th,p.getY(i)-n.getY(i)*th,p.getZ(i)-n.getZ(i)*th)};
+ const bot=surf(fn2,nu,nv); const bi=bot.index.array; for(let i=0;i<bi.length;i+=3){const t=bi[i+1];bi[i+1]=bi[i+2];bi[i+2]=t} bot.computeVertexNormals();
+ // bordes
+ const edges=[];const P=(u,v,o)=>o?fn2(u,v):fn(u,v);
+ const strip=(f)=>{const pos=[],idx=[];for(let k=0;k<=40;k++){const t=k/40;const a=f(t,0),b=f(t,1);pos.push(a.x,a.y,a.z,b.x,b.y,b.z)}for(let k=0;k<40;k++){const a=k*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g};
+ edges.push(strip((t,o)=>P(t,0,o)),strip((t,o)=>P(t,1,o)),strip((t,o)=>P(0,t,o)),strip((t,o)=>P(1,t,o)));
+ return merge([top,bot,...edges]);
+}
+
+/* ===================== ESCENA ===================== */
+const scene=new THREE.Scene();
+const skel=new THREE.Group(); scene.add(skel);
+const boneMeshes={};   // id -> [mesh]
+const mats={};         // id -> {bone, cart}
+const BONE_COL=new THREE.Color('#eadfc6'), CART_COL=new THREE.Color('#a9d3d6');
+function matFor(id,cart){
+ mats[id]??={};
+ const k=cart?'cart':'bone';
+ if(!mats[id][k]){
+  mats[id][k]=new THREE.MeshStandardMaterial({color:cart?CART_COL:BONE_COL,roughness:cart?.35:.62,metalness:0,transparent:true,opacity:1,side:THREE.DoubleSide});
+  mats[id][k].userData.base=(cart?CART_COL:BONE_COL).clone();
+ }
+ return mats[id][k];
+}
+function add(id,geos,{side=0,cart=false}={}){
+ const g=Array.isArray(geos)?merge(geos):geos;
+ if(!g.attributes.normal) g.computeVertexNormals();
+ const m=new THREE.Mesh(g,matFor(id,cart));
+ m.userData={bone:id,side}; skel.add(m);
+ (boneMeshes[id]??=[]).push(m);
+ return m;
+}
+const decoMat=new THREE.MeshStandardMaterial({color:'#2a1f1a',roughness:1,transparent:true});
+const discMat=new THREE.MeshStandardMaterial({color:'#8fc2c8',roughness:.4,transparent:true,opacity:.85});
+const toothMat=new THREE.MeshStandardMaterial({color:'#f6f1e4',roughness:.3,transparent:true});
+const decos=[];
+function deco(g,mat,owner){const m=new THREE.Mesh(g,mat.clone());m.userData={deco:true,owner};skel.add(m);decos.push(m);return m}
+
+/* ---------- Columna ---------- */
+function spineZ(y){
+ if(y>1.395) return -.03+.012*Math.sin(Math.PI*(y-1.395)/.12);           // cervical (lordosis)
+ if(y>1.09) return -.03-.03*Math.sin(Math.PI*(1.395-y)/.305);           // torácica (cifosis)
+ if(y>.95) return -.03+.022*Math.sin(Math.PI*(1.09-y)/.14);              // lumbar
+ return -.03;
+}
+function vertebra(id,y,s){
+ // s: tamaño {r,h,sp,tp,tilt}
+ const z=spineZ(y), c=V(0,y,z), parts=[];
+ const body=new THREE.CylinderGeometry(s.r,s.r*1.05,s.h,18); body.scale(1,1,.82); body.translate(c.x,c.y,c.z); parts.push(body);
+ // arco y apófisis espinosa
+ const arcR=s.r*.9;
+ const arc=new THREE.TorusGeometry(arcR,s.r*.22,8,16,Math.PI); arc.rotateX(Math.PI/2); arc.rotateZ(0); arc.rotateY(Math.PI); arc.translate(c.x,c.y,z-s.r*.75-arcR*.15); parts.push(arc);
+ const spLen=s.sp, ang=s.tilt;
+ const a=V(0,y,z-s.r*1.6), b=V(0,y-Math.sin(ang)*spLen,z-s.r*1.6-Math.cos(ang)*spLen);
+ parts.push(longGeo(a,b,s.r*.22,s.r*.3,s.r*.32,s.flat??.5,10));
+ for(const sx of[-1,1]){
+  const ta=V(sx*s.r*.6,y,z-s.r*1.1), tb=V(sx*(s.r*.6+s.tp),y+.002,z-s.r*1.35-s.tp*.25);
+  parts.push(longGeo(ta,tb,s.r*.2,s.r*.24,s.r*.28,1,8));
+ }
+ add(id,parts);
+}
+function disc(y1,y2,r){
+ const z=spineZ((y1+y2)/2), g=new THREE.CylinderGeometry(r,r,Math.abs(y1-y2),16);g.scale(1,1,.82);g.translate(0,(y1+y2)/2,z);deco(g,discMat);
+}
+// Atlas
+{const y=1.505,z=spineZ(y);
+ const ring=new THREE.TorusGeometry(.019,.0045,10,28);ring.rotateX(Math.PI/2);ring.scale(1.2,1,1);ring.translate(0,y,z-.008);
+ const tps=[-1,1].map(sx=>longGeo(V(sx*.02,y,z-.006),V(sx*.036,y,z-.012),.004,.005,.006,1,8));
+ add('atlas',[ring,...tps]);}
+// Axis
+{const y=1.482; vertebra('axis',y,{r:.011,h:.016,sp:.024,tp:.012,tilt:.4,flat:.6});
+ const dens=new THREE.CylinderGeometry(.005,.006,.02,12);dens.translate(0,y+.016,spineZ(y)+.002);add('axis',dens);}
+// Cervicales C3-C7
+const cervY=[1.461,1.443,1.425,1.407,1.389];
+cervY.forEach((y,i)=>vertebra('cervicales',y,{r:.0115+i*.0008,h:.012,sp:.02+i*.005,tp:.014,tilt:.45-i*.03,flat:.55}));
+// Torácicas T1-T12
+const thorY=[]; for(let i=0;i<12;i++) thorY.push(1.368-i*.0245);
+thorY.forEach((y,i)=>vertebra('toracicas',y,{r:.0135+i*.0006,h:.017+i*.0005,sp:.032,tp:.02,tilt:1.0-Math.abs(i-6)*.03,flat:.5}));
+// Lumbares L1-L5
+const lumY=[1.07,1.039,1.008,.977,.946];
+lumY.forEach((y,i)=>vertebra('lumbares',y,{r:.02+i*.0007,h:.024,sp:.03,tp:.03-i*.002,tilt:.15,flat:1.2}));
+// discos
+const allY=[...cervY,...thorY,...lumY];
+for(let i=0;i<allY.length-1;i++){const a=allY[i],b=allY[i+1];const r=i<5?.011:i<17?.014:.02;disc(a-.006-(i>=17?.006:0),b+.006+(i>=16?.006:0),r*1.02)}
+// Sacro
+{const g=new THREE.CylinderGeometry(.052,.016,.11,22,6);const p=g.attributes.position;
+ for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);p.setXYZ(i,x,y,z*.38-.012*(1-(x/.05)**2)*Math.cos(y*20))}
+ g.computeVertexNormals(); g.rotateX(-.45); g.translate(0,.88,-.058); add('sacro',g);}
+// Cóccix
+{const ps=[V(0,.83,-.085),V(0,.818,-.082),V(0,.808,-.076),V(0,.80,-.069)];
+ add('coccix',ps.map((p,i)=>sphere(p,.0085-i*.0015,1,.8,.8,12,8)));}
+
+/* ---------- Esternón ---------- */
+{const sz=y=>.062+(1.37-y)*.18;
+ const man=plate((u,v)=>{const y=1.372-v*.05;const w=(.028-.01*v)*(u*2-1);return V(w,y,sz(y)+.004*(1-(u*2-1)**2))},.008,10,8);
+ add('manubrio',man);
+ const body=plate((u,v)=>{const y=1.318-v*.118;const w=(.013+.004*Math.sin(v*Math.PI))*(u*2-1);return V(w,y,sz(y)+.003*(1-(u*2-1)**2))},.008,10,14);
+ add('esternon',body);
+ add('xifoides',longGeo(V(0,1.198,sz(1.198)),V(0,1.165,sz(1.198)+.004),.003,.006,.0025,.5,10));}
+
+/* ---------- Costillas ---------- */
+const ribA=[.06,.083,.098,.11,.12,.127,.132,.134,.133,.128,.112,.098];
+const sternY=[1.36,1.323,1.296,1.272,1.248,1.226,1.205];
+function ribPoint(k,th,s){ // k 0..11, th 0..1 (0 espalda, 1 frente)
+ const yb=thorY[k]+.004, back=spineZ(thorY[k])-.022, front=.068+k*.0055;
+ const zc=(front+back)/2, bz=(front-back)/2, a=ribA[k];
+ const ang=th*Math.PI;
+ const drop=(.03+k*.006)*Math.pow(th,1.15);
+ return V(s*a*Math.sin(ang)*(1+.08*Math.sin(ang*2)), yb-drop-.012*Math.sin(ang), zc-bz*Math.cos(ang));
+}
+for(let k=0;k<12;k++){
+ const id=k<7?'c_verdaderas':k<10?'c_falsas':'c_flotantes';
+ for(const s of[-1,1]){
+  const thEnd=k<7?.78-k*.012:k<10?.74:(k===10?.52:.42);
+  const pts=[];const n=14;for(let i=0;i<=n;i++)pts.push(ribPoint(k,.08+(thEnd-.08)*i/n,s));
+  const rib=tubeVar(pts,t=>(.0042+k*.0002)*(t<.1?.8+2*t:1)*(t>.93&&k>9?1-(t-.93)*8:1),48,8);
+  rib.scale(1,1,1);
+  // aplanar un poco verticalmente: escalar alrededor del eje de la curva es complejo; se deja redondo
+  const m=add(id,rib,{side:s});
+  // cartílago costal
+  if(k<10){
+   const e=ribPoint(k,thEnd,s), e2=ribPoint(k,thEnd+.04,s);
+   let target, mid;
+   if(k<7){ const ty=sternY[k]; target=V(s*.014,ty,.062+(1.37-ty)*.18); mid=V((e2.x+target.x)/2*1.05,(e2.y+target.y)/2-.004,(e2.z+target.z)/2+.004);}
+   else{ const tg=[[.03,1.19],[.05,1.165],[.068,1.14]][k-7]; target=V(s*tg[0],tg[1],.075); mid=V((e2.x+target.x)/2*1.05,(e2.y+target.y)/2-.012,(e2.z+target.z)/2+.006);}
+   add(id,tube([e,e2,mid,target],.0036,30,8),{side:s,cart:true});
+  }
+ }
+}
+
+/* ---------- Cráneo ---------- */
+{const C=V(0,1.632,-.012), R=V(.071,.082,.096);
+ const NU=96,NV=72, buckets={};
+ const P=(az,po)=>{const d=V(Math.sin(po)*Math.sin(az),Math.cos(po),Math.sin(po)*Math.cos(az));return d};
+ const pt=d=>V(C.x+R.x*d.x,C.y+R.y*d.y,C.z+R.z*d.z);
+ const classify=d=>{
+  if(d.y<-.72) return null;
+  if(d.z>.35 && d.y<-.2) return null;                   // cara
+  if(d.z>.3 && d.y<-.12 && Math.abs(d.x)<.62) return null;
+  if(d.z>.3) return 'frontal';
+  if(d.z<-.42 && d.y<.5-.3*Math.abs(d.x)) return 'occipital';
+  if(Math.abs(d.x)>.5 && d.y<.02 && d.z>.1) return 'esfenoides';
+  if(Math.abs(d.x)>.5 && d.y<.06+.12*Math.cos(Math.PI*d.z*.9)) return 'temporal';
+  if(d.y<-.35) return 'occipital';
+  return 'parietal';
+ };
+ const grid=[];for(let j=0;j<=NV;j++){grid[j]=[];for(let i=0;i<=NU;i++){const az=i/NU*Math.PI*2,po=j/NV*Math.PI;grid[j][i]=P(az,po)}}
+ for(let j=0;j<NV;j++)for(let i=0;i<NU;i++){
+  const a=grid[j][i],b=grid[j][i+1],c=grid[j+1][i],d=grid[j+1][i+1];
+  const cen=a.clone().add(b).add(c).add(d).normalize();
+  const id=classify(cen); if(!id) continue;
+  const side=(id==='parietal'||id==='temporal'||id==='esfenoides')?Math.sign(cen.x)||1:0;
+  const key=id+'|'+side;(buckets[key]??=[]);
+  // pequeña separación entre huesos (suturas): encoger muy ligeramente
+  buckets[key].push(pt(a),pt(c),pt(b),pt(b),pt(c),pt(d));
+ }
+ for(const key in buckets){
+  const [id,side]=key.split('|');const arr=buckets[key];
+  const pos=new Float32Array(arr.length*3);arr.forEach((p,i)=>{pos[i*3]=p.x;pos[i*3+1]=p.y;pos[i*3+2]=p.z});
+  let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  g=mergeVerts(g);g.computeVertexNormals();
+  // encoger hacia el centro de la pieza para marcar suturas
+  g.computeBoundingSphere();const bc=g.boundingSphere.center;const pp=g.attributes.position;
+  for(let i=0;i<pp.count;i++){const v=V(pp.getX(i),pp.getY(i),pp.getZ(i));const dir=v.clone().sub(bc);v.sub(dir.multiplyScalar(.012));pp.setXYZ(i,v.x,v.y,v.z)}
+  add(id,g,{side:+side});
+ }
+ // arcos superciliares
+ for(const s of[-1,1]) add('frontal',tube([V(s*.008,1.614,.084),V(s*.03,1.615,.081),V(s*.05,1.609,.066)],.0042,16,8),{side:0});
+ // apófisis mastoides (temporal)
+ for(const s of[-1,1]) add('temporal',longGeo(V(s*.062,1.585,-.03),V(s*.058,1.555,-.025),.006,.008,.004,1,10),{side:s});
+ // órbitas y cavidad nasal (decoración oscura)
+ for(const s of[-1,1]) deco(sphere(V(s*.031,1.589,.05),.0175,1.05,.95,.6),decoMat);
+ deco(sphere(V(0,1.554,.072),.012,1,1.7,.6),decoMat);
+ // Cara: superficie única clasificada en nasal, cigomático y maxilar
+ {const Cf=V(0,1.562,.008),Rf=V(.06,.066,.084),NU=150,NV=110,bk={};
+  const fp=(az,po)=>{const d=V(Math.sin(po)*Math.sin(az),Math.cos(po),Math.sin(po)*Math.cos(az));
+   const p=V(Cf.x+Rf.x*d.x,Cf.y+Rf.y*d.y,Cf.z+Rf.z*d.z);
+   p.z+=.006*Math.exp(-((p.x/.02)**2))*(p.y>1.55?1:0);           // puente nasal
+   p.z+=.008*Math.exp(-(((Math.abs(p.x)-.045)/.012)**2)-(((p.y-1.565)/.012)**2)); // pómulo
+   return p};
+  const cls=p=>{const ax=Math.abs(p.x);
+   if(p.y>1.616||p.y<1.512||p.z<.0) return null;
+   if(((ax-.031)/.0205)**2+((p.y-1.589)/.0185)**2<1) return null;          // órbita
+   if(ax<.0115&&p.y>1.535&&p.y<1.574) return null;                         // apertura nasal
+   if(ax<.011&&p.y>=1.574) return 'nasal';
+   if(ax>.04&&p.y>1.548&&p.z<.07) return 'cigomatico';
+   if(p.y>1.603) return null;
+   return 'maxilar'};
+  for(let j=0;j<NV;j++)for(let i=0;i<NU;i++){
+   const az0=-Math.PI*.62+i/NU*Math.PI*1.24,az1=-Math.PI*.62+(i+1)/NU*Math.PI*1.24,p0=j/NV*Math.PI,p1=(j+1)/NV*Math.PI;
+   const A=fp(az0,p0),B=fp(az1,p0),Cc=fp(az0,p1),D=fp(az1,p1);
+   const cen=A.clone().add(B).add(Cc).add(D).multiplyScalar(.25);
+   const id=cls(cen);if(!id)continue;const side=id==='maxilar'?0:(cen.x<0?-1:1);
+   (bk[id+'|'+side]??=[]).push(A,Cc,B,B,Cc,D);
+  }
+  for(const k in bk){const [id,side]=k.split('|'),arr=bk[k],pos=new Float32Array(arr.length*3);arr.forEach((p,i)=>{pos[i*3]=p.x;pos[i*3+1]=p.y;pos[i*3+2]=p.z});
+   let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g=mergeVerts(g);g.computeVertexNormals();
+   g.computeBoundingSphere();const bc=g.boundingSphere.center,pp=g.attributes.position;
+   for(let i=0;i<pp.count;i++){const v=V(pp.getX(i),pp.getY(i),pp.getZ(i));v.sub(v.clone().sub(bc).multiplyScalar(.01));pp.setXYZ(i,v.x,v.y,v.z)}
+   add(id,g,{side:+side});}
+  // bordes de las órbitas y arco cigomático
+  for(const s of[-1,1]){
+   add('cigomatico',tubeVar([V(s*.062,1.566,.045),V(s*.07,1.566,.022),V(s*.071,1.567,-.004),V(s*.068,1.569,-.018)],t=>.0042,20,8),{side:s});
+  }
+ }
+ {
+  // dientes superiores
+  const tc=new THREE.CatmullRomCurve3([V(-.046,1.52,.026),V(-.03,1.519,.068),V(0,1.518,.085),V(.03,1.519,.068),V(.046,1.52,.026)]);
+  const tg=[];for(let i=0;i<16;i++){const t=(i+.5)/16,p=tc.getPointAt(t);const w=Math.abs(t-.5)<.15?.0046:.0052;tg.push(box(p,w,.01,w,0,0,0))}
+  deco(merge(tg),toothMat,'maxilar');
+
+ }
+ // Mandíbula: cuerpo en U + ramas
+ {const body=[];
+  const arch=a=>({x:.054*a,z:.084-.094*a*a});
+  body.push(plate((u,v)=>{const a=u*2-1,q=arch(a),bot=1.466+.012*a*a,top=1.505;return V(q.x,bot+v*(top-bot),q.z-.004*v)},.0075,40,8));
+  body.push(sphere(V(0,1.47,.084),.009,1.4,.8,.6));                                   // mentón
+  for(const s of[-1,1]){
+   body.push(plate((u,v)=>V(s*(.054+.005*v),1.478+v*.068-(u>.7?(u-.7)*.06*Math.sin(v*Math.PI):0),-.012-.022*u+.008*v*(1-u)),.006,8,12)); // rama
+   body.push(sphere(V(s*.06,1.553,-.032),.0065,1.5,.8,1));                              // cóndilo
+   body.push(longGeo(V(s*.058,1.535,-.006),V(s*.058,1.552,.0),.003,.004,.0022,1,8));    // coronoides
+  }
+  add('mandibula',body);
+  const tc=new THREE.CatmullRomCurve3([V(-.045,1.509,.022),V(-.032,1.509,.06),V(0,1.509,.08),V(.032,1.509,.06),V(.045,1.509,.022)]);
+  const tg=[];for(let i=0;i<16;i++){const t=(i+.5)/16,p=tc.getPointAt(t);tg.push(box(p,.0046,.0085,.005))}
+  deco(merge(tg),toothMat,'mandibula');
+ }
+}
+function mergeVerts(g){
+ // fusión simple de vértices duplicados para normales suaves
+ const p=g.attributes.position, map=new Map(), pos=[], idx=[];
+ for(let i=0;i<p.count;i++){const k=`${p.getX(i).toFixed(5)},${p.getY(i).toFixed(5)},${p.getZ(i).toFixed(5)}`;let n=map.get(k);if(n===undefined){n=pos.length/3;map.set(k,n);pos.push(p.getX(i),p.getY(i),p.getZ(i))}idx.push(n)}
+ const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));o.setIndex(idx);return o;
+}
+
+/* ---------- Cintura escapular y brazos ---------- */
+for(const s of[-1,1]){
+ // Clavícula
+ add('clavicula',tubeVar([V(s*.016,1.378,.066),V(s*.055,1.385,.072),V(s*.1,1.394,.05),V(s*.14,1.398,.012),V(s*.163,1.394,-.018)],t=>.0062+.003*(t<.12?1-t/.12:0)+.002*(t>.8?(t-.8)/.2:0),40,10),{side:s});
+ // Escápula
+ const A=V(s*.07,1.378,-.088),B=V(s*.092,1.19,-.098),G=V(s*.152,1.338,-.048);
+ const sc=plate((u,v)=>{const p=A.clone().lerp(G,v).lerp(B,u*(1-v*.25));p.z+=.012*Math.sin(Math.PI*v)*(1-u)+.02*v*(1-u);p.z-=.006*Math.sin(Math.PI*u);return p},.004,14,14);
+ const spine=tubeVar([V(s*.074,1.33,-.094),V(s*.11,1.347,-.1),V(s*.145,1.37,-.085),V(s*.165,1.388,-.05),V(s*.168,1.39,-.03)],t=>.004+.004*t,30,8);
+ const acr=sphere(V(s*.164,1.391,-.032),.011,1.1,.45,1.3);
+ const cor=tubeVar([V(s*.13,1.352,-.042),V(s*.135,1.362,-.02),V(s*.14,1.358,.006)],t=>.0055-.002*t,14,8);
+ const glen=sphere(V(s*.152,1.338,-.04),.014,.6,1.2,1);
+ add('escapula',[sc,spine,acr,cor,glen],{side:s});
+ // Húmero
+ const hh=V(s*.165,1.338,-.038);
+ const hum=[sphere(hh,.023,1,1,1,20,16),
+  longGeo(V(s*.17,1.33,-.032),V(s*.192,1.085,-.035),.0085,.02,.014,1,18),
+  sphere(V(s*.18,1.34,-.015),.012),
+  sphere(V(s*.181,1.082,-.03),.011,1,.9,1.1),sphere(V(s*.205,1.082,-.028),.0095),sphere(V(s*.168,1.088,-.036),.006),sphere(V(s*.22,1.09,-.034),.005)];
+ add('humero',hum,{side:s});
+ // Cúbito (medial, lado del meñique) y radio (lateral, lado del pulgar)
+ add('cubito',[longGeo(V(s*.178,1.098,-.048),V(s*.21,.82,-.02),.006,.012,.0065,1,14),
+  sphere(V(s*.178,1.098,-.052),.012,1,1.4,1),
+  sphere(V(s*.211,.817,-.024),.005)],{side:s});
+ add('radio',[longGeo(V(s*.208,1.072,-.028),V(s*.242,.818,.002),.0062,.0095,.014,1,14),
+  new THREE.CylinderGeometry(.011,.011,.007,16).translate(s*.207,1.075,-.028)],{side:s});
+}
+
+/* ---------- Manos ---------- */
+for(const s of[-1,1]){
+ const cx=s*.228, cz=-.012;
+ // carpo: dos filas de 4
+ const row1=[['escafoides',.03,.0072],['semilunar',.012,.0068],['piramidal',-.006,.0062],['pisiforme',-.02,.0048]], row2=[['trapecio',.032,.0062],['trapezoide',.017,.0058],['grande',.002,.0074],['ganchoso',-.014,.0068]];
+ row1.forEach(([id,dx,r],i)=>add(id,sphere(V(cx+s*dx,.803,cz+.002+(i===3?.009:0)),r,1,.85,.8,14,10),{side:s}));
+ row2.forEach(([id,dx,r])=>add(id,sphere(V(cx+s*dx,.787,cz+.004),r,.95,1.05,.8,14,10),{side:s}));
+ // dedos: 0 pulgar ... 4 meñique
+ const meta=[],p1=[],p2=[],p3=[];
+ for(let f=0;f<5;f++){
+  if(f===0){
+   const a=V(cx+s*.036,.787,cz+.012),b=V(cx+s*.052,.752,cz+.03),c=V(cx+s*.06,.724,cz+.042),d=V(cx+s*.064,.702,cz+.05);
+   meta.push(longGeo(a,b,.0042,.006,.0058,1,10));p1.push(longGeo(b,c,.0036,.0052,.0046,1,10));p3.push(longGeo(c,d,.003,.0042,.0034,1,10));
+   continue;
+  }
+  const dx=s*(.026-(f-1)*.013), spread=(f-2.5)*.004;
+  const len=[0,.062,.066,.062,.054][f], k=[0,1,1.06,1,.85][f];
+  const a=V(cx+dx,.778,cz+.002), b=V(cx+dx-s*spread*.3,.778-len,cz+.004);
+  const c=V(b.x-s*spread*.5,b.y-.037*k,cz+.008), d=V(c.x-s*spread*.4,c.y-.023*k,cz+.012), e=V(d.x-s*spread*.3,d.y-.017*k,cz+.016);
+  meta.push(longGeo(a,b,.0036,.0058,.0058,1,10));
+  p1.push(longGeo(b.clone().add(V(0,-.002,0)),c,.0032,.005,.0042,1,10));
+  p2.push(longGeo(c.clone().add(V(0,-.0015,0)),d,.0028,.0042,.0036,1,10));
+  p3.push(longGeo(d.clone().add(V(0,-.0012,0)),e,.0024,.0036,.0026,1,10));
+ }
+ add('metacarpianos',meta,{side:s});add('f_proximales',p1,{side:s});add('f_medias',p2,{side:s});add('f_distales',p3,{side:s});
+}
+
+/* ---------- Pelvis ---------- */
+for(const s of[-1,1]){
+ const crest=u=>{ // u 0 frente (EIAS) -> 1 atrás (EIPS)
+  const a=u*Math.PI;return V(s*(.085+.068*Math.sin(a*.9+.25)),.985+.035*Math.sin(a*.95),.065-.135*u);
+ };
+ const base=u=>V(s*(.088-.035*u),.902-.006*u+(u>.6?(u-.6)*.04:0),.038-.1*u);
+ const il=plate((u,v)=>{const p=crest(u).lerp(base(u),v);const b=Math.sin(Math.PI*v)*Math.sin(Math.PI*u);p.x+=s*-.012*b;p.z+=.004*b;return p},.006,18,12);
+ const crestT=tubeVar(Array.from({length:9},(_,i)=>crest(i/8)),t=>.0055,40,8);
+ const acet=new THREE.TorusGeometry(.021,.0065,10,24);acet.rotateY(Math.PI/2+s*.5);acet.translate(s*.092,.878,.02);
+ const acetCup=new THREE.SphereGeometry(.022,16,12,0,Math.PI*2,0,Math.PI/2);acetCup.rotateZ(s*Math.PI/2);acetCup.rotateY(s*.5);acetCup.translate(s*.087,.878,.02);
+ add('ilion',[il,crestT,acet,acetCup],{side:s});
+ // Isquion
+ add('isquion',[tubeVar([V(s*.085,.862,.005),V(s*.08,.835,-.012),V(s*.07,.806,-.022),V(s*.055,.796,-.005),V(s*.04,.8,.022)],t=>.009-.003*Math.abs(t-.45),40,10),
+  sphere(V(s*.068,.803,-.02),.012,1,1.3,1)],{side:s});
+ // Pubis
+ add('pubis',[tubeVar([V(s*.085,.876,.04),V(s*.06,.868,.062),V(s*.03,.857,.074),V(s*.009,.848,.076)],t=>.0075,30,10),
+  tubeVar([V(s*.009,.848,.076),V(s*.011,.83,.07),V(s*.025,.809,.05),V(s*.04,.8,.022)],t=>.0065,30,10)],{side:s});
+}
+deco(new THREE.CylinderGeometry(.004,.004,.026,10).translate(0,.84,.077),discMat); // sínfisis
+
+/* ---------- Piernas ---------- */
+for(const s of[-1,1]){
+ const head=V(s*.087,.878,.02), gt=V(s*.133,.875,.0);
+ add('femur',[sphere(head,.022,1,1,1,20,16),
+  longGeo(head,V(s*.12,.86,.01),.011,.014,.014,1,12),
+  sphere(gt,.016,.9,1.4,1),
+  longGeo(V(s*.125,.86,.008),V(s*.098,.5,.012),.0115,.018,.022,1,18),
+  sphere(V(s*.078,.495,.005),.02,1,1,1.35),sphere(V(s*.118,.495,.005),.019,1,1,1.3)],{side:s});
+ add('rotula',sphere(V(s*.1,.505,.052),.017,1.05,1.2,.55,18,14),{side:s});
+ add('tibia',[longGeo(V(s*.096,.47,.008),V(s*.087,.075,.0),.0115,.03,.018,1,18),
+  sphere(V(s*.077,.07,.004),.009,1,1.5,1),
+  sphere(V(s*.098,.43,.032),.008)],{side:s});
+ add('perone',[longGeo(V(s*.13,.455,-.012),V(s*.125,.065,-.01),.0055,.01,.0095,1,12),
+  sphere(V(s*.126,.06,-.008),.008,1,1.6,1)],{side:s});
+}
+
+/* ---------- Pies ---------- */
+for(const s of[-1,1]){
+ const X=d=>s*(.095+d);
+ add('astragalo',[sphere(V(X(-.005),.05,.004),.017,1,.75,1.25,18,14),longGeo(V(X(-.008),.048,.015),V(X(-.012),.044,.036),.009,.011,.01,1,12)],{side:s});
+ add('calcaneo',[longGeo(V(X(.004),.03,.01),V(X(.006),.024,-.05),.014,.016,.017,1.25,16)],{side:s});
+ add('navicular',sphere(V(X(-.022),.04,.046),.011,.9,.85,.6),{side:s});
+ add('cuboides',box(V(X(.022),.026,.042),.02,.018,.022,0,0,0),{side:s});
+ const cun=[];[-.038,-.024,-.009].forEach((dx,i)=>cun.push(box(V(X(dx),.034-i*.002,.064),.012,.02,.02)));
+ add('cuneiformes',cun,{side:s});
+ const mt=[],ph=[];
+ for(let t=0;t<5;t++){
+  const bx=X([-.038,-.024,-.009,.006,.022][t]), ex=X([-.045,-.03,-.012,.006,.024][t]);
+  const len=[.06,.07,.068,.064,.058][t], r=t===0?.0065:.0042;
+  const a=V(bx,t===0?.032:.028,.076+(t>=3?-.022+(t-3)*.01:0)), b=V(ex,.012,a.z+len);
+  mt.push(longGeo(a,b,r,r*1.5,r*1.45,1,10));
+  const segs=t===0?[.03,.024]:[.022,.012,.01];let p=b.clone().add(V(0,-.001,.003));
+  segs.forEach((L,i)=>{const q=V(p.x,Math.max(.006,p.y-.004*(i===0?1:.5)),p.z+L);const rr=r*(.95-i*.12);ph.push(longGeo(p,q,rr*.9,rr*1.25,rr*1.05,1,8));p=q.clone().add(V(0,0,.0015))});
+ }
+ add('metatarsianos',mt,{side:s});add('f_pie',ph,{side:s});
+}
+
+/* ===================== RENDER ===================== */
+const canvas=$('cv');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:false});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+const camera=new THREE.PerspectiveCamera(32,1,.01,30);
+scene.add(new THREE.HemisphereLight('#fff6e8','#21414a',1.25));
+const key=new THREE.DirectionalLight('#fff4e0',2.1);key.position.set(1.5,3,2.5);scene.add(key);
+const rim=new THREE.DirectionalLight('#7fd3e0',1.4);rim.position.set(-2,1.5,-2.5);scene.add(rim);
+const fill=new THREE.DirectionalLight('#ffffff',.5);fill.position.set(-1.5,.5,2);scene.add(fill);
+// sombra suave en el piso
+{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const gr=x.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(.7,.5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.001;scene.add(m);}
+const controls=new OrbitControls(camera,canvas);
+controls.enableDamping=true;controls.dampingFactor=.08;controls.minDistance=.18;controls.maxDistance=4.5;controls.rotateSpeed=.8;
+controls.target.set(0,.9,0);camera.position.set(0,.9,2.6);
+
+// Vista previa de la portada: segundo render en el mismo contexto no es posible; se usa el mismo canvas movido.
+const heroStage=$('heroStage'), stage=$('stage');
+let host=stage;
+function mountCanvas(el){host=el;el.prepend(canvas);resize()}
+function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);new ResizeObserver(resize).observe(heroStage);
+
+/* ---------- Estado visual de huesos ---------- */
+let activeSet=new Set(BONES.map(b=>b.id));
+const state={}; // id -> 'hover'|'sel'|'ok'|'bad'|'hint'
+const COLS={hover:['#fff0d2','#4a3410',.5],sel:['#ffb39f','#ff4a20',.55],ok:['#b5f5dc','#0fa36f',.6],bad:['#ffb1bd','#e0183c',.6],hint:['#ffe1a0','#ff9d00',.5]};
+let pulseT=0;
+function paint(){
+ for(const id in mats){
+  const act=activeSet.has(id), st=state[id];
+  for(const k in mats[id]){
+   const m=mats[id][k];
+   if(st&&COLS[st]){m.color.set(COLS[st][0]);m.emissive.set(COLS[st][1]);m.emissiveIntensity=COLS[st][2]*(st==='hint'?(.6+.4*Math.sin(pulseT*6)):1)}
+   else{m.color.copy(m.userData.base);m.emissive.set('#000');m.emissiveIntensity=0}
+   m.opacity=act?1:.07; m.depthWrite=act;
+  }
+ }
+ for(const d of decos){const o=d.userData.owner;const act=o?activeSet.has(o):activeSet.has('frontal')||activeSet.has('atlas')||activeSet.has('lumbares')||activeSet.has('ilion');d.material.opacity=act?(d.material===discMat?.85:1):.05;d.material.depthWrite=act}
+}
+function clearStates(keep){for(const k in state)if(!keep||!keep.includes(state[k]))delete state[k]}
+
+/* ---------- Cámara animada ---------- */
+let anim=null;
+function flyTo(t,pos,ms=700){anim={t0:performance.now(),ms,ft:controls.target.clone(),fp:camera.position.clone(),tt:t,tp:pos}}
+function viewFor(r){const v0=REGIONS.find(x=>x.id===r).view;const v={...v0,d:v0.d*(r==='completo'?1:Math.max(1,Math.pow(1.15/camera.aspect,.6)))};const t=V(...v.t);return{t,p:V(t.x+Math.sin(v.az)*v.d*Math.cos(v.el),t.y+Math.sin(v.el)*v.d,t.z+Math.cos(v.az)*v.d*Math.cos(v.el))}}
+function boneBox(id,side){const b=new THREE.Box3();for(const m of boneMeshes[id]){if(side!==undefined&&m.userData.side&&m.userData.side!==side)continue;b.expandByObject(m)}return b}
+function focusBone(id){
+ const side=(cur.region==='completo'||cur.region==='tronco'||cur.region==='cabeza')?undefined:(boneMeshes[id].some(m=>m.userData.side===-1)?-1:undefined);
+ const b=boneBox(id,side);const c=b.getCenter(V());const sz=b.getSize(V()).length();
+ const dir=camera.position.clone().sub(controls.target).normalize();
+ const d=Math.min(Math.max(sz*2.4,.3),2.4);
+ flyTo(c,c.clone().add(dir.multiplyScalar(d)));
+}
+function presetView(az){const t=(anim?anim.tt:controls.target).clone();const d=(anim?anim.tp:camera.position).distanceTo(t);flyTo(t,V(t.x+Math.sin(az)*d,t.y+.05*d,t.z+Math.cos(az)*d))}
+
+/* ---------- Selección con puntero ---------- */
+const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
+let pickable=[];
+function refreshPickable(){pickable=skel.children.filter(m=>m.userData.bone&&activeSet.has(m.userData.bone))}
+function pick(ev){
+ const r=canvas.getBoundingClientRect();ndc.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);
+ ray.setFromCamera(ndc,camera);const h=ray.intersectObjects(pickable,false)[0];return h?h.object.userData.bone:null;
+}
+let hoverId=null, downAt=null;
+canvas.addEventListener('pointermove',ev=>{
+ if(host!==stage)return;
+ if(ev.pointerType!=='mouse'){return}
+ const id=pick(ev);
+ if(hoverId&&state[hoverId]==='hover')delete state[hoverId];
+ hoverId=id;
+ if(id&&!state[id])state[id]='hover';
+ canvas.style.cursor=id?'pointer':'grab';
+ const tip=$('tip');
+ if(id&&cur.mode==='explore'){tip.textContent=BONE[id].name;tip.classList.remove('hide');const r=stage.getBoundingClientRect();tip.style.left=(ev.clientX-r.left)+'px';tip.style.top=(ev.clientY-r.top)+'px'}
+ else tip.classList.add('hide');
+ paint();
+});
+canvas.addEventListener('pointerleave',()=>{if(hoverId&&state[hoverId]==='hover')delete state[hoverId];hoverId=null;$('tip').classList.add('hide');paint()});
+canvas.addEventListener('pointerdown',ev=>{downAt=[ev.clientX,ev.clientY]});
+canvas.addEventListener('pointerup',ev=>{
+ if(!downAt||host!==stage)return;const moved=Math.hypot(ev.clientX-downAt[0],ev.clientY-downAt[1]);downAt=null;
+ if(moved>6||ev.button!==0)return;
+ const id=pick(ev);onBoneClick(id);
+});
+
+/* ---------- Etiquetas ---------- */
+const labelsEl=$('labels');let labelsOn=false;const labelEls={};
+function anchorOf(id){
+ const ms=boneMeshes[id];const pref=ms.filter(m=>m.userData.side===-1);const use=pref.length?pref:ms;
+ const b=new THREE.Box3();use.forEach(m=>b.expandByObject(m));return b.getCenter(V());
+}
+const anchors={};
+function buildLabels(){
+ labelsEl.innerHTML='';
+ for(const b of inRegion(cur.region)){const d=document.createElement('div');d.className='lab';d.textContent=b.name;labelsEl.appendChild(d);labelEls[b.id]=d;anchors[b.id]??=anchorOf(b.id)}
+}
+function updateLabels(){
+ const show=labelsOn&&cur.mode==='explore'&&host===stage;
+ labelsEl.style.display=show?'':'none';if(!show)return;
+ const w=stage.clientWidth,h=stage.clientHeight;
+ for(const b of inRegion(cur.region)){const el=labelEls[b.id];if(!el)continue;const p=anchors[b.id].clone().project(camera);
+  if(p.z>1){el.style.display='none';continue}el.style.display='';el.style.left=((p.x+1)/2*w)+'px';el.style.top=((1-p.y)/2*h)+'px';el.classList.toggle('on',cur.sel===b.id)}
+}
+
+/* ===================== FLUJO DEL JUEGO ===================== */
+const cur={region:'completo',mode:'explore',sel:null};
+let spin=false;
+function setRegion(r){
+ cur.region=r;cur.sel=null;
+ const ids=inRegion(r).map(b=>b.id);activeSet=new Set(ids);
+ clearStates();refreshPickable();paint();
+ const v=viewFor(r);flyTo(v.t,v.p,900);
+ $('rTitle').textContent=REGIONS.find(x=>x.id===r).name;
+ buildLabels();
+}
+function setMode(m){
+ cur.mode=m;
+ document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.mode===m));
+ ['info','hud','opts','nextBtn','result'].forEach(i=>$(i).classList.add('hide'));
+ $('side').classList.toggle('hide',m!=='explore');$('main').classList.toggle('noside',m!=='explore');
+ $('tLabels').classList.toggle('hide',m!=='explore');
+ clearStates();cur.sel=null;paint();
+ $('hint').classList.toggle('hide',m!=='explore');
+ if(m==='explore')renderList();
+ if(m==='practice')startPractice();
+ if(m==='exam')startExam();
+ const v=viewFor(cur.region);flyTo(v.t,v.p,700);
+ setTimeout(resize,0);
+}
+
+/* ---------- Explorar ---------- */
+function renderList(){
+ const list=inRegion(cur.region);
+ $('sideTitle').textContent=`${list.length} huesos de esta parte`;
+ $('blist').innerHTML=list.map(b=>`<button data-id="${b.id}" class="${save.seen[b.id]?'seen':''} ${cur.sel===b.id?'on':''}"><span class="dot"></span>${b.name}</button>`).join('');
+}
+$('blist').addEventListener('click',e=>{const b=e.target.closest('button');if(b)selectBone(b.dataset.id,true)});
+function selectBone(id,fly){
+ if(cur.sel&&state[cur.sel]==='sel')delete state[cur.sel];
+ cur.sel=id;
+ if(!id){$('info').classList.add('hide');paint();renderList();return}
+ state[id]='sel';save.seen[id]=true;persist();paint();renderList();
+ const b=BONE[id], list=inRegion(cur.region), i=list.indexOf(b), reg=REGIONS.find(r=>r.id===b.region).name;
+ $('info').innerHTML=`<small>${reg} · ${i+1} de ${list.length}</small><h3>${b.name}</h3><p>${b.desc}</p><div class="nav"><button class="btn" data-n="-1">← Anterior</button><button class="btn" data-n="1">Siguiente →</button><button class="btn" data-n="0" aria-label="Cerrar">✕</button></div>`;
+ $('info').classList.remove('hide');
+ if(fly)focusBone(id);
+ const btn=$('blist').querySelector(`[data-id="${id}"]`);btn?.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+$('info').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;if(n===0){selectBone(null);return}const list=inRegion(cur.region);const i=list.findIndex(x=>x.id===cur.sel);selectBone(list[(i+n+list.length)%list.length].id,true)});
+
+/* ---------- Práctica: encuentra el hueso ---------- */
+let P=null;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function startPractice(){
+ P={queue:shuffle(inRegion(cur.region)),i:0,score:0,tries:0,firstTry:0,missed:[]};
+ $('hud').classList.remove('hide');askPractice();
+}
+function askPractice(){
+ clearStates();paint();
+ if(P.i>=P.queue.length){showResult('practice');return}
+ P.tries=0;const b=P.queue[P.i];
+ hud(`Encuentra: <em>${b.name}</em>`,'Toca el hueso en el modelo. Puedes girarlo.','',P.i,P.queue.length,`Aciertos: <b>${P.firstTry}</b>`);
+}
+function hud(q,sub,cls,i,n,right){
+ $('hud').innerHTML=`<div class="row"><span>Pregunta <b>${Math.min(i+1,n)}</b> de ${n}</span><span>${right}</span></div><div class="q">${q}</div><div class="sub ${cls}">${sub}</div><div class="prog"><i style="width:${i/n*100}%"></i></div>`;
+}
+function flash(c){const f=$('flash');f.style.background=`radial-gradient(circle at 50% 50%,transparent 55%,${c}55)`;f.style.opacity=1;setTimeout(()=>f.style.opacity=0,380)}
+let busy=false;
+function onBoneClick(id){
+ if(cur.mode==='explore'){selectBone(id,false);return}
+ if(busy||!id)return;
+ if(cur.mode==='practice')answerFind(id,P,()=>{P.i++;askPractice()});
+ if(cur.mode==='exam'&&E.q&&E.q.type==='find')answerFind(id,E,()=>{E.i++;askExam()});
+}
+function answerFind(id,S,next){
+ const target=S===P?P.queue[P.i]:E.q.bone;
+ const ok=BONE[id].name===target.name;
+ const n=S===P?P.queue.length:E.qs.length;
+ if(ok){
+  busy=true;state[id]='ok';paint();flash('#3fd6a0');
+  if(S.tries===0){S.firstTry=(S.firstTry||0)+1}
+  S.score++;
+  hud(`¡Correcto! <em>${target.name}</em>`,BONE[id].desc,'ok',S===P?P.i:E.i,n,S===P?`Aciertos: <b>${P.firstTry}</b>`:`Puntos: <b>${E.pts}</b>`);
+  if(S===E){E.pts+=E.tries===0?100:50;E.right++}
+  setTimeout(()=>{busy=false;next()},S===E?1300:1700);
+ }else{
+  S.tries++;state[id]='bad';paint();flash('#ff5470');
+  setTimeout(()=>{if(state[id]==='bad')delete state[id];paint()},900);
+  if(S===E){ // en examen: un segundo intento, luego se revela
+   if(E.tries>=2){busy=true;E.missed.push(target.name);state[target.id]='hint';focusBone(target.id);
+    hud(`Era: <em>${target.name}</em>`,`Tocaste ${BONE[id].name}.`,'bad',E.i,n,`Puntos: <b>${E.pts}</b>`);
+    setTimeout(()=>{busy=false;E.i++;askExam()},2200);return}
+   hud(`Encuentra: <em>${target.name}</em>`,`Eso es ${BONE[id].name}. Te queda 1 intento.`,'bad',E.i,n,`Puntos: <b>${E.pts}</b>`);return;
+  }
+  if(!P.missed.includes(target.name))P.missed.push(target.name);
+  let sub=`Eso es ${BONE[id].name}. Intenta de nuevo.`;
+  if(P.tries>=2){state[target.id]='hint';sub=`Eso es ${BONE[id].name}. Pista: el hueso que parpadea.`;focusBone(target.id)}
+  hud(`Encuentra: <em>${target.name}</em>`,sub,'bad',P.i,P.queue.length,`Aciertos: <b>${P.firstTry}</b>`);
+ }
+}
+
+/* ---------- Examen ---------- */
+let E={};
+function startExam(){
+ const pool=inRegion(cur.region);
+ const n=cur.region==='completo'?15:10;
+ let order=[];while(order.length<n)order=order.concat(shuffle(pool));order=order.slice(0,n);
+ E={qs:order.map((b,i)=>({bone:b,type:i%2?'find':'name'})),i:0,pts:0,right:0,missed:[],tries:0,score:0,q:null};
+ E.qs=shuffle(E.qs);
+ $('hud').classList.remove('hide');askExam();
+}
+function askExam(){
+ clearStates();paint();$('opts').classList.add('hide');$('nextBtn').classList.add('hide');
+ if(E.i>=E.qs.length){showResult('exam');return}
+ const q=E.q=E.qs[E.i];E.tries=0;const n=E.qs.length;
+ const v=viewFor(cur.region);
+ if(q.type==='name'){
+  state[q.bone.id]='sel';paint();focusBone(q.bone.id);
+  hud('¿Qué hueso está resaltado?','Elige el nombre correcto.','',E.i,n,`Puntos: <b>${E.pts}</b>`);
+  let pool=inRegion(cur.region).filter(b=>b.name!==q.bone.name);
+  if(pool.length<3)pool=BONES.filter(b=>b.name!==q.bone.name);
+  const opts=shuffle([q.bone,...shuffle(pool).slice(0,3)]);q.opts=opts;
+  $('opts').innerHTML=opts.map((o,i)=>`<button data-i="${i}"><kbd>${i+1}</kbd>${o.name}</button>`).join('');
+  $('opts').classList.remove('hide');
+ }else{
+  flyTo(v.t,v.p,700);
+  hud(`Encuentra: <em>${q.bone.name}</em>`,'Toca el hueso en el modelo. Tienes 2 intentos.','',E.i,n,`Puntos: <b>${E.pts}</b>`);
+ }
+}
+function chooseOpt(i){
+ const q=E.q;if(!q||q.type!=='name'||busy)return;
+ const btns=[...$('opts').children];if(btns[0].disabled)return;
+ const pick=q.opts[i], ok=pick.name===q.bone.name;
+ btns.forEach((b,j)=>{b.disabled=true;if(q.opts[j].name===q.bone.name)b.classList.add('ok');else if(j===i)b.classList.add('bad')});
+ state[q.bone.id]=ok?'ok':'hint';paint();flash(ok?'#3fd6a0':'#ff5470');
+ if(ok){E.pts+=100;E.right++}else E.missed.push(q.bone.name);
+ hud(ok?`¡Correcto! <em>${q.bone.name}</em>`:`Era: <em>${q.bone.name}</em>`,q.bone.desc,ok?'ok':'bad',E.i,E.qs.length,`Puntos: <b>${E.pts}</b>`);
+ busy=true;setTimeout(()=>{busy=false;E.i++;askExam()},ok?1400:2600);
+}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)chooseOpt(+b.dataset.i)});
+addEventListener('keydown',e=>{if(cur.mode==='exam'&&/^[1-4]$/.test(e.key)&&!$('game').classList.contains('hide'))chooseOpt(+e.key-1)});
+
+/* ---------- Resultados ---------- */
+const star=on=>`<svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z" fill="${on?'#ffd27a':'#24434c'}"/></svg>`;
+function showResult(kind){
+ $('hud').classList.add('hide');$('opts').classList.add('hide');
+ const reg=REGIONS.find(r=>r.id===cur.region);
+ let pct,title,big,line,missed;
+ if(kind==='practice'){pct=Math.round(P.firstTry/P.queue.length*100);big=`${P.firstTry}/${P.queue.length}`;line='huesos encontrados al primer intento';missed=P.missed}
+ else{pct=Math.round(E.right/E.qs.length*100);big=`${E.pts}`;line=`puntos · ${E.right} de ${E.qs.length} correctas`;missed=[...new Set(E.missed)];
+  const prev=save.best[cur.region]||0;if(pct>prev){save.best[cur.region]=pct;persist()}}
+ const st=pct>=90?3:pct>=70?2:pct>=40?1:0;
+ title=['¡Sigue practicando!','¡Buen comienzo!','¡Muy bien!','¡Excelente!'][st];
+ $('result').innerHTML=`<div class="box"><div class="stars">${star(st>=1)}${star(st>=2)}${star(st>=3)}</div><h3>${title}</h3><div class="big">${big}</div><p>${line}</p>${kind==='exam'?`<p>Mejor resultado en ${reg.name}: <b style="color:var(--ink)">${save.best[cur.region]||0}%</b></p>`:''}
+ ${missed.length?`<p style="margin-top:12px">Repasa estos:</p><ul>${missed.map(m=>`<li>${m}</li>`).join('')}</ul>`:'<p style="margin-top:10px">¡Sin errores!</p>'}
+ <div class="acts"><button class="btn" data-a="explore">Repasar nombres</button><button class="btn pri" data-a="${kind}">Jugar otra vez</button>${kind==='practice'?'<button class="btn" data-a="exam">Hacer examen</button>':''}</div></div>`;
+ $('result').classList.remove('hide');
+}
+$('result').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.a)});
+
+/* ---------- Herramientas ---------- */
+$('tLabels').onclick=()=>{labelsOn=!labelsOn;$('tLabels').classList.toggle('on',labelsOn)};
+$('tSpin').onclick=()=>{spin=!spin;$('tSpin').classList.toggle('on',spin)};
+$('tFront').onclick=()=>presetView(0);
+$('tSideV').onclick=()=>presetView(cur.region==='brazo'||cur.region==='mano'||cur.region==='pierna'||cur.region==='pie'?-Math.PI/2:Math.PI/2);
+$('tBack').onclick=()=>presetView(Math.PI);
+$('tReset').onclick=()=>{const v=viewFor(cur.region);flyTo(v.t,v.p)};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+
+/* ---------- Inicio ---------- */
+const ICONS={
+ cabeza:'<path d="M32 8c-12 0-20 8-20 19 0 7 3 11 6 13v7c0 2 2 4 4 4h20c2 0 4-2 4-4v-7c3-2 6-6 6-13 0-11-8-19-20-19z" fill="#eadfc6"/><ellipse cx="24" cy="30" rx="5" ry="6" fill="#0e2025"/><ellipse cx="40" cy="30" rx="5" ry="6" fill="#0e2025"/><path d="M30 39l2-4 2 4z" fill="#0e2025"/><path d="M24 46v5M29 46v5M35 46v5M40 46v5" stroke="#0e2025" stroke-width="2"/>',
+ tronco:'<rect x="29" y="6" width="6" height="52" rx="3" fill="#eadfc6"/><g fill="none" stroke="#eadfc6" stroke-width="3.5" stroke-linecap="round"><path d="M29 16c-8 0-15 3-15 9M35 16c8 0 15 3 15 9M29 24c-9 0-16 4-16 10M35 24c9 0 16 4 16 10M29 32c-9 0-15 4-15 10M35 32c9 0 15 4 15 10"/></g>',
+ brazo:'<circle cx="14" cy="12" r="6" fill="#eadfc6"/><path d="M16 15l14 20" stroke="#eadfc6" stroke-width="6" stroke-linecap="round"/><circle cx="31" cy="36" r="4.5" fill="#eadfc6"/><path d="M32 38l18 14M34 35l17 13" stroke="#eadfc6" stroke-width="3.5" stroke-linecap="round"/>',
+ mano:'<rect x="21" y="40" width="22" height="16" rx="5" fill="#eadfc6"/><g stroke="#eadfc6" stroke-width="5" stroke-linecap="round"><path d="M25 38V16M31 38V10M37 38V13M42 40V20M20 44l-8-10"/></g>',
+ pierna:'<path d="M16 10c6-4 26-4 32 0l-4 12H20z" fill="#eadfc6"/><circle cx="24" cy="24" r="4" fill="#eadfc6"/><path d="M24 26l4 16" stroke="#eadfc6" stroke-width="6" stroke-linecap="round"/><circle cx="28.5" cy="43" r="4" fill="#eadfc6"/><path d="M28 46l1 14M32 46l1 13" stroke="#eadfc6" stroke-width="3.5" stroke-linecap="round"/>',
+ pie:'<path d="M14 22c0-6 4-10 9-10s7 4 7 9l2 14c8 2 18 4 20 10 1 3-1 5-4 5H18c-3 0-5-2-5-5z" fill="#eadfc6"/><circle cx="22" cy="20" r="4" fill="#0e2025"/>',
+ completo:'<circle cx="32" cy="9" r="6" fill="#eadfc6"/><rect x="30" y="15" width="4" height="22" fill="#eadfc6"/><path d="M22 20h20M22 25h20M23 30h18" stroke="#eadfc6" stroke-width="3" stroke-linecap="round"/><path d="M30 17l-12 4-3 18M34 17l12 4 3 18M30 38l-4 22M34 38l4 22" stroke="#eadfc6" stroke-width="3.5" stroke-linecap="round" fill="none"/>'
+};
+function renderHome(){
+ $('regions').innerHTML=REGIONS.map(r=>{const bs=inRegion(r.id),seen=bs.filter(b=>save.seen[b.id]).length,best=save.best[r.id];
+  return `<button class="card ${r.id==='completo'?'full':''}" data-r="${r.id}"><span class="ic"><svg viewBox="0 0 64 64">${ICONS[r.id]}</svg></span><span><h3>${r.name}</h3><span class="meta">${bs.length} huesos · ${r.sub}</span><span class="meta" style="display:block">Explorados ${seen}/${bs.length}${best!==undefined?` · Mejor examen ${best}%`:''}</span><span class="bar"><i style="width:${seen/bs.length*100}%"></i></span></span>${r.id==='completo'?'<span class="go">Empezar →</span>':''}</button>`}).join('');
+ $('stBones').textContent=BONES.length;
+ $('stSeen').textContent=BONES.filter(b=>save.seen[b.id]).length;
+ const bests=Object.values(save.best);$('stBest').textContent=bests.length?Math.max(...bests)+'%':'–';
+}
+function openGame(r,mode='explore'){
+ $('home').classList.add('hide');$('game').classList.remove('hide');
+ mountCanvas(stage);skel.rotation.y=0;skel.updateMatrixWorld(true);setRegion(r);setMode(mode);
+}
+function goHome(){
+ $('game').classList.add('hide');$('home').classList.remove('hide');
+ renderHome();mountCanvas(heroStage);
+ activeSet=new Set(BONES.map(b=>b.id));clearStates();paint();refreshPickable();
+ labelsEl.style.display='none';
+ controls.target.set(0,.9,0);camera.position.set(0,.98,3.0);
+}
+$('regions').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openGame(c.dataset.r)});
+$('startFull').onclick=()=>openGame('completo');
+$('quickQuiz').onclick=()=>openGame('completo','exam');
+$('back').onclick=goHome;
+
+/* ---------- Bucle ---------- */
+const clock=new THREE.Clock();
+function frame(){
+ const dt=clock.getDelta();pulseT+=dt;
+ if(anim){const k=Math.min(1,(performance.now()-anim.t0)/anim.ms),e=k<.5?4*k*k*k:1-(-2*k+2)**3/2;
+  controls.target.lerpVectors(anim.ft,anim.tt,e);camera.position.lerpVectors(anim.fp,anim.tp,e);if(k>=1)anim=null}
+ if(host===heroStage){skel.rotation.y+=dt*.35}
+ else{skel.rotation.y=0; if(spin&&!anim){const a=dt*.4,t=controls.target,p=camera.position.clone().sub(t);p.applyAxisAngle(UP,a);camera.position.copy(t).add(p)}}
+ if(Object.values(state).includes('hint'))paint();
+ controls.enabled=host===stage;
+ controls.update();renderer.render(scene,camera);updateLabels();
+ requestAnimationFrame(frame);
+}
+window.__hah={openGame,goHome,setMode,selectBone,scene,camera,renderer,controls,frame:()=>{controls.update();renderer.render(scene,camera);updateLabels()},boneMeshes,flyTo,viewFor};
+goHome();$('loading').remove();
+frame();
+}
+</script>
+</body>
+</html>
