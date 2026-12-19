@@ -2,7 +2,11 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hueso a Hueso">
+<meta name="theme-color" content="#0d1b20">
 <title>Hueso a Hueso</title>
 <meta name="claude:search" content="Juego educativo en 3D para aprender los huesos del cuerpo humano. Se elige una región (cabeza, columna y tórax, brazo, mano, pelvis y pierna, pie o esqueleto completo) y se gira un esqueleto 3D para explorar los nombres, practicar encontrando huesos y hacer un examen con puntaje. Estilo de atlas de anatomía oscuro con huesos color marfil, parecido a una app de anatomía o un quiz de osteología.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,7 +17,9 @@
  --bg:#0d1b20;--bg2:#13262c;--panel:#172e35;--line:#24434c;--ink:#eef3f1;--mute:#9db3b3;
  --bone:#eadfc6;--acc:#ff6b4a;--ok:#3fd6a0;--bad:#ff5470;--gold:#ffd27a}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
 h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.08;margin:0}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
@@ -1043,6 +1049,9 @@ function frame(){
  controls.update();renderer.render(scene,camera);updateLabels();
  requestAnimationFrame(frame);
 }
+// Evitar zoom de toda la página (doble toque y pellizco fuera del modelo) en iPhone/iPad
+for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1&&!e.target.closest('#cv'))e.preventDefault()},{passive:false});
 window.__hah={openGame,goHome,setMode,selectBone,scene,camera,renderer,controls,frame:()=>{controls.update();renderer.render(scene,camera);updateLabels()},boneMeshes,flyTo,viewFor};
 goHome();$('loading').remove();
 frame();
